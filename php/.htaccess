@@ -1,0 +1,13 @@
+RewriteEngine On
+RewriteBase /KG-WebTools/stampify.cz/php/
+
+# Allow direct access to php files without extension
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([^\/]+)/?$ $1.php [L]
+
+# Redirect numeric IDs to card.php (pretty URLs like /12345)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([0-9]+)/?$ card.php?id=$1 [L,QSA]

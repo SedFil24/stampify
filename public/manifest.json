@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "Stampify — Věrnostní program",
+  "short_name": "Stampify",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdfbf7",
+  "theme_color": "#ea580c",
+  "description": "Digitální věrnostní kartičky s dynamickým QR kódem a offline podporou.",
+  "icons": [
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pokladna / Skener",
+      "short_name": "Kasa",
+      "url": "/staff"
+    },
+    {
+      "name": "Moje karta",
+      "short_name": "Karta",
+      "url": "/find"
+    }
+  ]
+}
