@@ -27,6 +27,8 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import { DEFAULT_BUSINESS_CONFIG } from "@/config/businessConfig";
+import { ShowcaseCtaBanner } from "@/components/ShowcaseCtaBanner";
 
 interface Tenant {
   id: string;
@@ -83,7 +85,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     setMounted(true);
-    if (sessionStorage.getItem("admin-auth") === "true") {
+    if (!DEFAULT_BUSINESS_CONFIG.hasPinLogin || sessionStorage.getItem("admin-auth") === "true") {
       setIsAuthorized(true);
     }
   }, []);
@@ -382,45 +384,49 @@ export default function AdminPage() {
 
   if (!isAuthorized) {
     return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
-        <div className="bg-white p-8 rounded-3xl shadow-md border border-gray-100 max-w-sm w-full text-center">
-          <h1 className="text-2xl font-extrabold mb-2 text-gray-900">Přihlášení pro majitele</h1>
-          <p className="text-sm text-gray-500 mb-6">Zadejte správcovský PIN (výchozí: 9999)</p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (pinInput === ADMIN_PIN) {
-                setIsAuthorized(true);
-                sessionStorage.setItem("admin-auth", "true");
-              } else {
-                alert("Nesprávný PIN");
-                setPinInput("");
-              }
-            }}
-            className="space-y-4"
-          >
-            <input
-              type="password"
-              inputMode="numeric"
-              placeholder="PIN"
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              className="w-full text-center border border-gray-200 rounded-xl p-3.5 text-xl font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            <button
-              type="submit"
-              className="w-full py-3.5 bg-gray-900 hover:bg-black text-white font-bold rounded-xl transition"
+      <>
+        <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4 pb-36 sm:pb-24">
+          <div className="bg-white p-8 rounded-3xl shadow-md border border-gray-100 max-w-sm w-full text-center">
+            <h1 className="text-2xl font-extrabold mb-2 text-gray-900">Přihlášení pro majitele</h1>
+            <p className="text-sm text-gray-500 mb-6">Zadejte správcovský PIN (výchozí: 9999)</p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (pinInput === ADMIN_PIN) {
+                  setIsAuthorized(true);
+                  sessionStorage.setItem("admin-auth", "true");
+                } else {
+                  alert("Nesprávný PIN");
+                  setPinInput("");
+                }
+              }}
+              className="space-y-4"
             >
-              Vstoupit do administrace
-            </button>
-          </form>
-        </div>
-      </main>
+              <input
+                type="password"
+                inputMode="numeric"
+                placeholder="PIN"
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                className="w-full text-center border border-gray-200 rounded-xl p-3.5 text-xl font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="submit"
+                className="w-full py-3.5 bg-gray-900 hover:bg-black text-white font-bold rounded-xl transition"
+              >
+                Vstoupit do administrace
+              </button>
+            </form>
+          </div>
+        </main>
+        <ShowcaseCtaBanner />
+      </>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-800 p-4 md:p-8 pb-24">
+    <>
+    <main className="min-h-screen bg-gray-50 text-gray-800 p-4 md:p-8 pb-36 sm:pb-28">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Header & Tenant Switcher */}
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -977,5 +983,7 @@ export default function AdminPage() {
         )}
       </dialog>
     </main>
+    <ShowcaseCtaBanner />
+    </>
   );
 }

@@ -29,6 +29,8 @@ import {
   playRewardReadySound,
   playStampSuccessSound,
 } from "@/lib/sound";
+import { DEFAULT_BUSINESS_CONFIG } from "@/config/businessConfig";
+import { ShowcaseCtaBanner } from "@/components/ShowcaseCtaBanner";
 
 interface StaffSessionInfo {
   staffId: string;
@@ -436,74 +438,109 @@ export default function StaffPage() {
 
   if (!staff) {
     return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
-        <div className="bg-white rounded-3xl shadow-lg border border-gray-100 p-8 max-w-sm w-full">
-          <h1 className="text-2xl font-extrabold text-gray-900 text-center mb-1">
-            Přihlášení obsluhy
-          </h1>
-          <p className="text-sm text-gray-500 text-center mb-6">
-            Vyberte provozovnu a zadejte 4místný PIN pokladny
-          </p>
+      <>
+        <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4 pb-36 sm:pb-24">
+          <div className="bg-white rounded-3xl shadow-lg border border-gray-100 p-8 max-w-sm w-full">
+            <h1 className="text-2xl font-extrabold text-gray-900 text-center mb-1">
+              Přihlášení obsluhy
+            </h1>
+            <p className="text-sm text-gray-500 text-center mb-6">
+              {DEFAULT_BUSINESS_CONFIG.hasPinLogin
+                ? "Vyberte provozovnu a zadejte 4místný PIN pokladny"
+                : "Vyberte provozovnu pro otevření pokladny"}
+            </p>
 
-          <form onSubmit={handlePinLogin} className="space-y-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="pos-tenant" className="text-sm font-semibold text-gray-700">
-                Provozovna
-              </label>
-              <select
-                id="pos-tenant"
-                value={selectedTenantId}
-                onChange={(e) => setSelectedTenantId(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-base text-gray-800"
-              >
-                {tenants.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="pos-pin" className="text-sm font-semibold text-gray-700">
-                4místný PIN
-              </label>
-              <input
-                id="pos-pin"
-                type="password"
-                inputMode="numeric"
-                pattern="\d{4}"
-                maxLength={4}
-                required
-                autoComplete="current-password"
-                placeholder="••••"
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-center text-2xl font-mono tracking-[0.6em] focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[52px]"
-              />
-            </div>
-
-            {authError && (
-              <div role="alert" className="text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-                {authError}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={authLoading || pinInput.length !== 4}
-              className="w-full py-4 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-2xl text-lg shadow transition disabled:opacity-50"
+            <form
+              onSubmit={(e) => {
+                if (!DEFAULT_BUSINESS_CONFIG.hasPinLogin) {
+                  e.preventDefault();
+                  const defaultPin = process.env.NEXT_PUBLIC_STAFF_PIN || "1234";
+                  setPinInput(defaultPin);
+                  fetch("/api/staff/auth", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ tenantId: selectedTenantId, pin: defaultPin }),
+                  })
+                    .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+                    .then(({ ok, d }) => {
+                      if (ok) {
+                        setStaff(d.staff);
+                        setOfflineKey(d.offlineSigningKey || "");
+                        localStorage.setItem("stampify_staff_cache", JSON.stringify(d));
+                      } else {
+                        setAuthError(d.error || "Nepodařilo se otevřít pokladnu.");
+                      }
+                    })
+                    .catch(() => setAuthError("Chyba připojení k serveru."));
+                  return;
+                }
+                handlePinLogin(e);
+              }}
+              className="space-y-4"
             >
-              {authLoading ? "Ověřuji..." : "Otevřít pokladnu"}
-            </button>
-          </form>
-        </div>
-      </main>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="pos-tenant" className="text-sm font-semibold text-gray-700">
+                  Provozovna
+                </label>
+                <select
+                  id="pos-tenant"
+                  value={selectedTenantId}
+                  onChange={(e) => setSelectedTenantId(e.target.value)}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-base text-gray-800"
+                >
+                  {tenants.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {DEFAULT_BUSINESS_CONFIG.hasPinLogin && (
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="pos-pin" className="text-sm font-semibold text-gray-700">
+                    4místný PIN
+                  </label>
+                  <input
+                    id="pos-pin"
+                    type="password"
+                    inputMode="numeric"
+                    pattern="\d{4}"
+                    maxLength={4}
+                    required
+                    autoComplete="current-password"
+                    placeholder="••••"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                    className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-center text-2xl font-mono tracking-[0.6em] focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[52px]"
+                  />
+                </div>
+              )}
+
+              {authError && (
+                <div role="alert" className="text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+                  {authError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={authLoading || (DEFAULT_BUSINESS_CONFIG.hasPinLogin && pinInput.length !== 4)}
+                className="w-full py-4 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-2xl text-lg shadow transition disabled:opacity-50"
+              >
+                {authLoading ? "Ověřuji..." : "Otevřít pokladnu"}
+              </button>
+            </form>
+          </div>
+        </main>
+        <ShowcaseCtaBanner />
+      </>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 pb-16 font-sans">
+    <>
+    <main className="min-h-screen bg-gray-50 pb-36 sm:pb-28 font-sans">
       {/* Horní lišta pokladny */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
@@ -820,5 +857,7 @@ export default function StaffPage() {
         )}
       </div>
     </main>
+    <ShowcaseCtaBanner />
+    </>
   );
 }

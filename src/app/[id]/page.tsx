@@ -18,6 +18,7 @@ import {
 } from "@/lib/offlineQueue";
 import { playStampSuccessSound, playRewardReadySound } from "@/lib/sound";
 import { DEFAULT_SHOWCASE_TENANT, normalizeShowcaseTenant } from "@/lib/tenantBranding";
+import { resolveBusinessConfig } from "@/config/businessConfig";
 
 interface TenantInfo {
   id: string;
@@ -298,6 +299,8 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
   }
 
   const maxStamps = tenant.stamps_required || 10;
+  const businessConfig = resolveBusinessConfig(tenant);
+  const qrValue = businessConfig.hasTotp ? dynamicToken || customer.id : customer.id;
   const currentPoints = customer.points || 0;
   const pointsRemaining = Math.max(0, maxStamps - currentPoints);
   const progressPercent = Math.round((secondsLeft / TOTP_STEP_SECONDS) * 100);
@@ -368,60 +371,69 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
         </div>
       </div>
 
-      {/* Dynamický TOTP QR token s 30s rotací */}
+      {/* QR token (dynamický 30s TOTP nebo statický dle feature flagu) */}
       <section className="w-full max-w-sm mx-auto mt-5 bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col items-center text-center">
         <div className="flex items-center justify-between w-full mb-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-            <ShieldCheck className="w-3.5 h-3.5" /> Dynamický QR (TOTP)
+            <ShieldCheck className="w-3.5 h-3.5" />{" "}
+            {businessConfig.hasTotp ? "Dynamický QR (TOTP)" : "QR kód karty"}
           </span>
-          <span className="text-xs font-mono font-bold text-gray-500">
-            Obnova za {secondsLeft}s
-          </span>
+          {businessConfig.hasTotp && (
+            <span className="text-xs font-mono font-bold text-gray-500">
+              Obnova za {secondsLeft}s
+            </span>
+          )}
         </div>
 
         {/* Odpočet 30s lišta */}
-        <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden mb-4">
-          <div
-            className="h-full transition-all duration-1000 ease-linear rounded-full"
-            style={{ width: `${progressPercent}%`, backgroundColor: tenant.brand_color }}
-          />
-        </div>
+        {businessConfig.hasTotp && (
+          <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden mb-4">
+            <div
+              className="h-full transition-all duration-1000 ease-linear rounded-full"
+              style={{ width: `${progressPercent}%`, backgroundColor: businessConfig.branding.accentColor }}
+            />
+          </div>
+        )}
 
         <button
           type="button"
           onClick={() => qrDialogRef.current?.showModal()}
-          aria-label="Zvětšit dynamický QR kód na celou obrazovku"
+          aria-label="Zvětšit QR kód na celou obrazovku"
           className="p-4 bg-white rounded-2xl border-2 border-gray-100 shadow-inner hover:border-orange-300 transition relative group"
         >
-          <QRCode value={dynamicToken || customer.id} size={184} />
+          <QRCode value={qrValue} size={184} />
           <span className="mt-2 inline-flex items-center gap-1 text-xs text-gray-400 group-hover:text-orange-600 font-medium">
             <Maximize2 className="w-3.5 h-3.5" /> Klepnutím zvětšit
           </span>
         </button>
 
         <p className="text-xs text-gray-400 mt-3 leading-relaxed">
-          Kód se z bezpečnostních důvodů mění každých 30 sekund. Snímky obrazovky na pokladně nefungují.
+          {businessConfig.hasTotp
+            ? "Kód se z bezpečnostních důvodů mění každých 30 sekund. Snímky obrazovky na pokladně nefungují."
+            : "Ukažte tento QR kód obsluze na pokladně pro načtení razítka."}
         </p>
 
-        {/* Wallet tlačítka */}
-        <div className="grid grid-cols-2 gap-2.5 w-full mt-5">
-          <button
-            type="button"
-            onClick={() => handleWalletPass("apple")}
-            className="flex items-center justify-center gap-2 py-3 px-3 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-bold transition min-h-[44px]"
-          >
-            <Wallet className="w-4 h-4 shrink-0" />
-            Apple Wallet
-          </button>
-          <button
-            type="button"
-            onClick={() => handleWalletPass("google")}
-            className="flex items-center justify-center gap-2 py-3 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition min-h-[44px]"
-          >
-            <Wallet className="w-4 h-4 shrink-0" />
-            Google Wallet
-          </button>
-        </div>
+        {/* Wallet tlačítka (vykreslí se pouze pokud hasWallet === true) */}
+        {businessConfig.hasWallet && (
+          <div className="grid grid-cols-2 gap-2.5 w-full mt-5">
+            <button
+              type="button"
+              onClick={() => handleWalletPass("apple")}
+              className="flex items-center justify-center gap-2 py-3 px-3 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-bold transition min-h-[44px]"
+            >
+              <Wallet className="w-4 h-4 shrink-0" />
+              Apple Wallet
+            </button>
+            <button
+              type="button"
+              onClick={() => handleWalletPass("google")}
+              className="flex items-center justify-center gap-2 py-3 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition min-h-[44px]"
+            >
+              <Wallet className="w-4 h-4 shrink-0" />
+              Google Wallet
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Zabezpečení karty e-mailem */}

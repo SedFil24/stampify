@@ -13,6 +13,7 @@ import {
   Sparkles,
   Check,
 } from "lucide-react";
+import { DEFAULT_BUSINESS_CONFIG } from "@/config/businessConfig";
 
 const SHOWCASE_BUSINESSES = [
   {
@@ -203,19 +204,21 @@ export default function Home() {
               <div className="flex items-center justify-between text-xs pt-2 border-t border-white/15">
                 <span className="text-white/85">Odměna: <strong>{active.reward}</strong></span>
                 <span className="inline-flex items-center gap-1 bg-white/20 px-2.5 py-1 rounded-lg font-semibold">
-                  <QrCode className="w-3.5 h-3.5" /> TOTP 30s
+                  <QrCode className="w-3.5 h-3.5" /> {DEFAULT_BUSINESS_CONFIG.hasTotp ? "TOTP 30s" : "QR karta"}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-xs font-bold">
-              <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-900 text-white">
-                <Wallet className="w-4 h-4" /> Apple Wallet (.pkpass)
+            {DEFAULT_BUSINESS_CONFIG.hasWallet && (
+              <div className="grid grid-cols-2 gap-2.5 text-xs font-bold">
+                <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-900 text-white">
+                  <Wallet className="w-4 h-4" /> Apple Wallet (.pkpass)
+                </div>
+                <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-blue-600 text-white">
+                  <Wallet className="w-4 h-4" /> Google Wallet (TOTP)
+                </div>
               </div>
-              <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-blue-600 text-white">
-                <Wallet className="w-4 h-4" /> Google Wallet (TOTP)
-              </div>
-            </div>
+            )}
           </div>
         </section>
 
