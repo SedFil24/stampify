@@ -4,9 +4,8 @@ import { useState, useEffect, use, useRef, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import QRCode from "react-qr-code";
 import confetti from "canvas-confetti";
-import { MapPin, Clock, Phone, ShieldCheck, Download, Trash2, Wallet, RefreshCw, Maximize2 } from "lucide-react";
+import { ShieldCheck, Wallet, RefreshCw, Maximize2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   generateDynamicQrToken,
   getRemainingSeconds,
@@ -48,7 +47,6 @@ interface CustomerCard {
 
 export default function CustomerCardPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
-  const router = useRouter();
 
   const [customer, setCustomer] = useState<CustomerCard | null>(null);
   const [tenant, setTenant] = useState<TenantInfo>(DEFAULT_TENANT);
@@ -60,12 +58,10 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
   const [isClient, setIsClient] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [walletInfo, setWalletInfo] = useState<{ title: string; body: string; json?: string } | null>(null);
-  const [deleting, setDeleting] = useState(false);
 
   const prevPointsRef = useRef<number | null>(null);
   const qrDialogRef = useRef<HTMLDialogElement | null>(null);
   const walletDialogRef = useRef<HTMLDialogElement | null>(null);
-  const eraseDialogRef = useRef<HTMLDialogElement | null>(null);
 
   const refreshTotp = useCallback(
     async (cardData: CustomerCard, tenantId: string) => {
@@ -252,28 +248,6 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
     }
   };
 
-  const handleEraseAccount = async () => {
-    setDeleting(true);
-    try {
-      const res = await fetch("/api/gdpr", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cardId: resolvedParams.id }),
-      });
-      if (res.ok) {
-        localStorage.removeItem("cardId");
-        localStorage.removeItem("loyalty_card_id");
-        eraseDialogRef.current?.close();
-        router.push("/");
-      } else {
-        const data = await res.json();
-        alert(data.error || "Nepodařilo se smazat účet.");
-      }
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   if (!isClient) return null;
 
   if (loadError) {
@@ -376,7 +350,7 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
         <div className="flex items-center justify-between w-full mb-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
             <ShieldCheck className="w-3.5 h-3.5" />{" "}
-            {businessConfig.hasTotp ? "Dynamický QR (TOTP)" : "QR kód karty"}
+            {businessConfig.hasTotp ? "Bezpečný QR kód" : "QR kód karty"}
           </span>
           {businessConfig.hasTotp && (
             <span className="text-xs font-mono font-bold text-gray-500">
@@ -481,54 +455,6 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
         </section>
       )}
 
-      {/* GDPR Samo-obsluha */}
-      <section className="w-full max-w-sm mx-auto mt-5 bg-white p-5 rounded-3xl border border-gray-100 shadow-sm">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-          Soukromí & GDPR
-        </h2>
-        <div className="flex flex-col gap-2">
-          <a
-            href={`/api/gdpr?cardId=${encodeURIComponent(customer.id)}`}
-            className="flex items-center justify-center gap-2 py-2.5 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition min-h-[42px]"
-          >
-            <Download className="w-4 h-4" />
-            Stáhnout moje osobní data (JSON)
-          </a>
-          <button
-            type="button"
-            onClick={() => eraseDialogRef.current?.showModal()}
-            className="flex items-center justify-center gap-2 py-2.5 px-4 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-semibold transition min-h-[42px]"
-          >
-            <Trash2 className="w-4 h-4" />
-            Smazat kartu a všechna data (Právo být zapomenut)
-          </button>
-        </div>
-      </section>
-
-      {/* Patička podniku */}
-      <footer className="w-full max-w-sm mx-auto mt-6 text-center flex flex-col items-center gap-2">
-        <h3 className="text-zinc-500 font-semibold text-xs uppercase tracking-widest">Kde nás najdete</h3>
-        {tenant.address && (
-          <div className="flex items-center justify-center gap-2 text-zinc-600 bg-white text-xs px-4 py-3 rounded-xl border border-gray-100 shadow-sm w-full">
-            <MapPin className="w-4 h-4 shrink-0" />
-            <span>{tenant.address}</span>
-          </div>
-        )}
-        <div className="flex items-center justify-center gap-2 text-zinc-600 bg-white text-xs px-4 py-3 rounded-xl border border-gray-100 shadow-sm w-full">
-          <Clock className="w-4 h-4 shrink-0" />
-          <span>Po - Ne: 10:00 - 22:00</span>
-        </div>
-        {tenant.phone && (
-          <a
-            href={`tel:${tenant.phone.replace(/\s+/g, "")}`}
-            className="flex items-center justify-center gap-2 text-zinc-600 bg-white hover:text-orange-600 text-xs px-4 py-3 rounded-xl border border-gray-100 shadow-sm w-full"
-          >
-            <Phone className="w-4 h-4 shrink-0" />
-            <span>{tenant.phone}</span>
-          </a>
-        )}
-      </footer>
-
       {/* Nativní <dialog> pro zvětšený QR kód */}
       <dialog
         ref={qrDialogRef}
@@ -582,39 +508,6 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
             Rozumím
           </button>
         </form>
-      </dialog>
-
-      {/* Nativní <dialog> pro potvrzení GDPR smazání */}
-      <dialog
-        ref={eraseDialogRef}
-        aria-labelledby="erase-dialog-title"
-        className="m-auto rounded-3xl p-6 max-w-sm w-[92vw] bg-white shadow-2xl border border-gray-100"
-      >
-        <h1 id="erase-dialog-title" className="text-lg font-bold text-red-700 mb-2">
-          Trvale smazat věrnostní kartu?
-        </h1>
-        <p className="text-sm text-gray-600 mb-5">
-          Tato akce nenávratně odstraní vaši kartu #{customer.id}, nasbíraná razítka ({currentPoints}) i veškerou historii skenů.
-        </p>
-        <div className="flex gap-2 justify-end">
-          <form method="dialog">
-            <button
-              type="submit"
-              autoFocus
-              className="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-sm font-semibold"
-            >
-              Zrušit
-            </button>
-          </form>
-          <button
-            type="button"
-            onClick={handleEraseAccount}
-            disabled={deleting}
-            className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold disabled:opacity-60"
-          >
-            {deleting ? "Mažu..." : "Ano, trvale smazat"}
-          </button>
-        </div>
       </dialog>
     </main>
   );

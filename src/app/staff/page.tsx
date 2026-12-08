@@ -92,6 +92,16 @@ export default function StaffPage() {
   const [allCustomers, setAllCustomers] = useState<any[]>([]);
   const [recentScans, setRecentScans] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [customerSort, setCustomerSort] = useState<{ key: "name" | "points"; dir: "asc" | "desc" }>({
+    key: "points",
+    dir: "desc",
+  });
+
+  const toggleStaffSort = (key: "name" | "points") => {
+    setCustomerSort((prev) =>
+      prev.key === key ? { key, dir: prev.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "name" ? "asc" : "desc" }
+    );
+  };
 
   const lastScanRef = useRef<{ value: string; time: number }>({ value: "", time: 0 });
   const processingRef = useRef(false);
@@ -767,15 +777,33 @@ export default function StaffPage() {
               />
             </div>
             <p className="text-xs text-gray-500">
-              Z bezpečnostních důvodů (RBAC) nelze počet razítek měnit ručně bez naskenování dynamického QR tokenu zákazníka.
+              Pro připsání razítka naskenujte QR kód zákazníka.
             </p>
             <div className="overflow-x-auto border rounded-2xl">
               <table className="w-full text-left text-sm">
                 <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
                   <tr>
-                    <th className="p-3">Jméno</th>
+                    <th className="p-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleStaffSort("name")}
+                        className="inline-flex items-center gap-1 font-bold uppercase hover:text-gray-900"
+                      >
+                        Jméno{" "}
+                        {customerSort.key === "name" ? (customerSort.dir === "asc" ? "↑" : "↓") : "↕"}
+                      </button>
+                    </th>
                     <th className="p-3">ID karty</th>
-                    <th className="p-3 text-center">Razítka</th>
+                    <th className="p-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => toggleStaffSort("points")}
+                        className="inline-flex items-center gap-1 font-bold uppercase hover:text-gray-900"
+                      >
+                        Razítka{" "}
+                        {customerSort.key === "points" ? (customerSort.dir === "asc" ? "↑" : "↓") : "↕"}
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -787,6 +815,16 @@ export default function StaffPage() {
                         (c.customer_name || "").toLowerCase().includes(q) ||
                         (c.id || "").toLowerCase().includes(q)
                       );
+                    })
+                    .toSorted((a, b) => {
+                      if (customerSort.key === "name") {
+                        const an = (a.customer_name || "").toLowerCase();
+                        const bn = (b.customer_name || "").toLowerCase();
+                        return customerSort.dir === "asc" ? an.localeCompare(bn, "cs") : bn.localeCompare(an, "cs");
+                      }
+                      const ap = Number(a.points || 0);
+                      const bp = Number(b.points || 0);
+                      return customerSort.dir === "asc" ? ap - bp : bp - ap;
                     })
                     .map((c) => (
                       <tr key={c.id} className="border-t hover:bg-gray-50">

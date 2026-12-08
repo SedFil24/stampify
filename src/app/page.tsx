@@ -108,7 +108,7 @@ export default function Home() {
 
             <p className="text-base md:text-lg text-slate-600 leading-relaxed">
               Nahraďte papírové kartičky chytrým systémem pro kavárny, bistra, barbershopy i pekárny.
-              S dynamickým 30s QR kódem proti podvodům, podporou Google & Apple Wallet a offline pokladnou.
+              S bezpečným QR kódem, podporou Apple &amp; Google Peněženky a bleskovou pokladnou.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -204,7 +204,7 @@ export default function Home() {
               <div className="flex items-center justify-between text-xs pt-2 border-t border-white/15">
                 <span className="text-white/85">Odměna: <strong>{active.reward}</strong></span>
                 <span className="inline-flex items-center gap-1 bg-white/20 px-2.5 py-1 rounded-lg font-semibold">
-                  <QrCode className="w-3.5 h-3.5" /> {DEFAULT_BUSINESS_CONFIG.hasTotp ? "TOTP 30s" : "QR karta"}
+                  <QrCode className="w-3.5 h-3.5" /> {DEFAULT_BUSINESS_CONFIG.hasTotp ? "Bezpečný QR" : "QR karta"}
                 </span>
               </div>
             </div>
@@ -212,10 +212,10 @@ export default function Home() {
             {DEFAULT_BUSINESS_CONFIG.hasWallet && (
               <div className="grid grid-cols-2 gap-2.5 text-xs font-bold">
                 <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-900 text-white">
-                  <Wallet className="w-4 h-4" /> Apple Wallet (.pkpass)
+                  <Wallet className="w-4 h-4" /> Apple Peněženka
                 </div>
                 <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-blue-600 text-white">
-                  <Wallet className="w-4 h-4" /> Google Wallet (TOTP)
+                  <Wallet className="w-4 h-4" /> Google Peněženka
                 </div>
               </div>
             )}
@@ -229,9 +229,9 @@ export default function Home() {
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h2 className="font-bold text-slate-900">Anti-Fraud TOTP QR</h2>
+              <h2 className="font-bold text-slate-900">Ochrana proti podvodům</h2>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Kód rotuje každých 30 s. Snímky obrazovky nefungují a Supabase trigger hlídá max. 2 razítka / 60 min.
+                Zákazníci nemohou posílat screenshoty kódů přátelům. Kód se v mobilu bezpečně obnovuje.
               </p>
             </div>
 
@@ -241,7 +241,7 @@ export default function Home() {
               </div>
               <h2 className="font-bold text-slate-900">1-Tap Pokladna</h2>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Okamžité pípnutí přes Web Audio API, zelený checkmark a automatická výzva pro vydání odměny.
+                Obsluha jen naskenuje kód zákazníka. Razítko se ihned připíše se zvukovým potvrzením a hlídáním odměn.
               </p>
             </div>
 
@@ -249,9 +249,9 @@ export default function Home() {
               <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <Smartphone className="w-5 h-5" />
               </div>
-              <h2 className="font-bold text-slate-900">Offline PWA & Wallet</h2>
+              <h2 className="font-bold text-slate-900">Apple &amp; Google Peněženka</h2>
               <p className="text-xs text-slate-500 leading-relaxed">
-                IndexedDB fronta s kryptografickým podpisem při výpadku sítě + podpora Google & Apple Wallet.
+                Zákazník si kartičku uloží do mobilní peněženky jedním klikem. Žádné stahování aplikací.
               </p>
             </div>
 
@@ -259,9 +259,9 @@ export default function Home() {
               <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
                 <BarChart3 className="w-5 h-5" />
               </div>
-              <h2 className="font-bold text-slate-900">Analytika & GDPR</h2>
+              <h2 className="font-bold text-slate-900">Přehled a návratnost</h2>
               <p className="text-xs text-slate-500 leading-relaxed">
-                14denní retence, spící zákazníci (&gt; 30 dní), multi-tenant onboarding i GDPR export/výmaz jedním klikem.
+                Mějte přehled o vracejících se zákaznících a motivujte ty, kteří u vás dlouho nebyli.
               </p>
             </div>
           </div>
