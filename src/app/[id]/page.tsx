@@ -57,7 +57,7 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
   const [savingEmail, setSavingEmail] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [walletInfo, setWalletInfo] = useState<{ title: string; body: string; json?: string } | null>(null);
+  const [walletInfo, setWalletInfo] = useState<{ title: string; body: string } | null>(null);
 
   const prevPointsRef = useRef<number | null>(null);
   const qrDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -237,11 +237,17 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
         window.open(data.saveUrl, "_blank", "noopener,noreferrer");
         return;
       }
-      setWalletInfo({
-        title: provider === "apple" ? "Apple Wallet (.pkpass)" : "Google Wallet Pass",
-        body: data.message || "Návrh Wallet passu připraven.",
-        json: JSON.stringify(data.passJson || data.claims || data, null, 2),
-      });
+      setWalletInfo(
+        provider === "google"
+          ? {
+              title: "Google Peněženka",
+              body: "V této veřejné ukázce je přímé generování do Google Peněženky v demo režimu. V ostré verzi pro váš podnik se zákazníkům karta uloží přímo do aplikace Google Wallet na jedno kliknutí.",
+            }
+          : {
+              title: "Apple Peněženka",
+              body: "V této veřejné ukázce je přímé generování do Apple Peněženky v demo režimu. V ostré verzi pro váš podnik se zákazníkům karta uloží přímo do aplikace Apple Wallet na jedno kliknutí.",
+            }
+      );
       walletDialogRef.current?.showModal();
     } catch {
       alert("Nepodařilo se spojit s Wallet API (zkontrolujte připojení).");
@@ -487,25 +493,35 @@ export default function CustomerCardPage({ params }: { params: Promise<{ id: str
         </div>
       </dialog>
 
-      {/* Nativní <dialog> pro náhled Wallet Passu */}
+      {/* Nativní <dialog> pro ukázkový režim mobilní peněženky */}
       <dialog
         ref={walletDialogRef}
         aria-labelledby="wallet-dialog-title"
         closedby="any"
-        className="m-auto rounded-3xl p-6 max-w-lg w-[92vw] bg-white shadow-2xl border border-gray-100"
+        className="m-auto rounded-3xl p-6 max-w-md w-[92vw] bg-white shadow-2xl border border-gray-100"
       >
-        <h1 id="wallet-dialog-title" className="text-lg font-bold text-gray-900 mb-2">
-          {walletInfo?.title}
-        </h1>
-        <p className="text-sm text-gray-600 mb-3">{walletInfo?.body}</p>
-        {walletInfo?.json && (
-          <pre className="text-xs bg-gray-900 text-emerald-300 p-3 rounded-xl overflow-auto max-h-60 mb-4 font-mono">
-            {walletInfo.json}
-          </pre>
-        )}
-        <form method="dialog" className="text-right">
-          <button type="submit" autoFocus className="px-5 py-2.5 bg-gray-900 text-white rounded-xl text-sm font-bold">
-            Rozumím
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-11 h-11 rounded-2xl bg-gray-100 text-gray-900 flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5" />
+          </div>
+          <h1 id="wallet-dialog-title" className="text-lg font-extrabold text-gray-900">
+            {walletInfo?.title || "Google Peněženka"}
+          </h1>
+        </div>
+        <p className="text-sm text-gray-600 leading-relaxed mb-6">{walletInfo?.body}</p>
+        <form method="dialog" className="flex flex-col sm:flex-row sm:justify-end gap-2.5">
+          <a
+            href="mailto:info@stampify.cz?subject=Z%C3%A1jem%20o%20Stampify%20v%20ostr%C3%A9m%20provozu"
+            className="inline-flex items-center justify-center px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-sm font-bold text-center transition"
+          >
+            Vyzkoušet v ostrém provozu
+          </a>
+          <button
+            type="submit"
+            autoFocus
+            className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-sm font-bold transition"
+          >
+            Zavřít
           </button>
         </form>
       </dialog>
